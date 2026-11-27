@@ -53,16 +53,27 @@
   .card h3 { margin: 0; padding: 10px 14px 8px; font-size: 20px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
              border-bottom: 1px solid var(--line); }
   .day h3, .phase h3 { color: var(--gold); }
-  /* Classificació: columnes fixes perquè els noms llargs no trepitgin els números */
+  /* Classificació: graella amb columnes fixes; el nom ocupa la resta i es talla amb «…» */
+  .cl .r { display: grid; grid-template-columns: 24px minmax(0, 1fr) 28px 26px 26px 40px 40px 44px 38px; align-items: center;
+           column-gap: 2px; padding: 0 8px 0 6px; min-height: 42px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .cl .r > span { text-align: center; font-size: 18px; min-width: 0; }
+  .cl .r > span.team { text-align: left; padding-left: 4px; overflow: hidden; }
+  .cl .r.hd { min-height: 32px; border-top: 0; color: var(--muted); font-weight: 600; }
+  .cl .r.hd > span { font-size: 14px; letter-spacing: 1.5px; }
+  .cl .r .pts { color: var(--gold); font-weight: 800; font-size: 20px; }
+  .cl .r.us { background: var(--us); font-weight: 700; }
+  .cl .tn { display: flex; width: 100%; }
+  @media (max-width: 520px) { .cl .r { grid-template-columns: 22px minmax(0, 1fr) 26px 24px 24px 40px 34px; } .cl .hide-s { display: none; } }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
-  col.c-pos { width: 26px; } col.c-n { width: 30px; } col.c-pf { width: 40px; } col.c-dif { width: 44px; } col.c-pts { width: 40px; }
+  th.c-pos { width: 26px; } th.c-n { width: 30px; } th.c-pf { width: 40px; } th.c-dif { width: 44px; } th.c-pts { width: 40px; }
   th { color: var(--muted); font-weight: 600; font-size: 14px; letter-spacing: 1.5px; text-align: center; padding: 7px 2px; }
   td { padding: 7px 2px; text-align: center; border-top: 1px solid var(--line); font-size: 18px; overflow: hidden; }
   td.team, th.team { text-align: left; padding-left: 4px; }
   td.pts { color: var(--gold); font-weight: 800; font-size: 20px; }
   tr.us td { background: var(--us); font-weight: 700; }
   .tn { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .tn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .tn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+  td.team .tn { width: 100%; }
   .crest { width: 26px; height: 26px; object-fit: contain; flex: none; border-radius: 3px; background: #fff; }
   .crest.ph { display: inline-grid; place-items: center; background: var(--ink-3); color: var(--muted); font-size: 12px; font-weight: 700; }
   .slot .crest.ph { background: transparent; border: 1px dashed var(--muted); }
@@ -114,7 +125,7 @@
          text-decoration: none; font-size: 16px; border: 1px solid var(--line); color: var(--text); background: var(--ink-3); }
   .btn.red { background: #ff0000; border-color: #ff0000; color: #fff; }
   .btn svg { width: 16px; height: 16px; fill: currentColor; }
-  @media (max-width: 520px) { th.hide-s, td.hide-s, col.hide-s { display: none; } .tabs button { padding: 8px 11px; } }
+  @media (max-width: 520px) { th.hide-s, td.hide-s { display: none; } .tabs button { padding: 8px 11px; } }
 </style>
 </head>
 <body>
@@ -375,12 +386,12 @@
     const st = standings(gender, ms);
     $('cl-note').textContent = anyResult ? '2 punts per victòria i 1 per derrota. Només compten els partits acabats.'
                                          : 'Encara no s’ha jugat cap partit: els grups com els ha fet l’organització.';
-    $('groups').innerHTML = Object.entries(st).map(([k, rows]) => `<div class="card"><h3>Grup ${k}</h3><table>
-      <colgroup><col class="c-pos"><col><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-pf hide-s"><col class="c-pf hide-s"><col class="c-dif"><col class="c-pts"></colgroup>
-      <thead><tr><th>#</th><th class="team">Equip</th><th>PJ</th><th>G</th><th>P</th><th class="hide-s">PF</th><th class="hide-s">PC</th><th>Dif</th><th>Pts</th></tr></thead>
-      <tbody>${rows.map((r, i) => `<tr class="${isUs(r.t.name) ? 'us' : ''}"><td>${i + 1}</td><td class="team">${tn(r.t)}</td>
-        <td>${r.pj}</td><td>${r.pg}</td><td>${r.pp}</td><td class="hide-s">${r.pf}</td><td class="hide-s">${r.pc}</td>
-        <td>${r.pf - r.pc > 0 ? '+' : ''}${r.pf - r.pc}</td><td class="pts">${r.pts}</td></tr>`).join('')}</tbody></table></div>`).join('');
+    // 27/11: graella en lloc de taula (al Safari del mòbil la columna del nom quedava sense espai)
+    $('groups').innerHTML = Object.entries(st).map(([k, rows]) => `<div class="card"><h3>Grup ${k}</h3><div class="cl">
+      <div class="r hd"><span>#</span><span class="team">Equip</span><span>PJ</span><span>G</span><span>P</span><span class="hide-s">PF</span><span class="hide-s">PC</span><span>Dif</span><span>Pts</span></div>
+      ${rows.map((r, i) => `<div class="r${isUs(r.t.name) ? ' us' : ''}"><span>${i + 1}</span><span class="team">${tn(r.t)}</span>
+        <span>${r.pj}</span><span>${r.pg}</span><span>${r.pp}</span><span class="hide-s">${r.pf}</span><span class="hide-s">${r.pc}</span>
+        <span>${r.pf - r.pc > 0 ? '+' : ''}${r.pf - r.pc}</span><span class="pts">${r.pts}</span></div>`).join('')}</div></div>`).join('');
 
     // Fase final, per rondes
     const fin = ms.filter(m => !m.group);
