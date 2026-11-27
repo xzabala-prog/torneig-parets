@@ -49,6 +49,7 @@
        clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
   .note { color: var(--muted); font-size: 16px; margin: -4px 0 12px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .grid.groups { grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); }   /* 2 grups per fila: el nom hi cap */
   .card { background: var(--ink-2); border: 1px solid var(--line); border-bottom: 3px solid var(--gold); min-width: 0; }
   .card h3 { margin: 0; padding: 10px 14px 8px; font-size: 20px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
              border-bottom: 1px solid var(--line); }
@@ -104,6 +105,19 @@
   .err { margin-top: 18px; padding: 12px 14px; border-left: 4px solid var(--loss); background: var(--ink-2); color: var(--text); }
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px;
            display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  .info-card { padding: 0 0 14px; }
+  .info-card .big, .info-card p, .info-card .dn { padding: 0 14px; }
+  .info-card .big { font-size: 26px; font-weight: 700; margin-top: 12px; }
+  .info-card .big b { color: var(--gold); font-weight: 800; }
+  .info-card p { margin: 8px 0 0; }
+  .muted { color: var(--muted); }
+  .info-card .now { color: var(--text); font-size: 19px; border-left: 3px solid var(--gold); margin: 10px 14px 4px; padding: 4px 10px; }
+  .info-card .now b { color: var(--gold); }
+  .from { color: var(--muted); font-weight: 500; font-size: 14px; }
+  .dn .r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .dn .r:first-child { border-top: 0; }
+  .dn .r span { color: var(--muted); } .dn .r b { color: var(--gold); white-space: nowrap; }
+  .dn .r.us { background: var(--us); margin: 0 -14px; padding: 8px 14px; }
   .theme { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); padding: 4px 10px; cursor: pointer; }
   /* Finestra del partit */
   dialog { border: 0; padding: 0; background: var(--ink-2); color: var(--text); width: min(460px, calc(100vw - 32px));
@@ -138,11 +152,42 @@
 </header>
 <main class="wrap">
   <div class="bar">
-    <div class="tabs"><button aria-selected="true">Masculí</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-v="partits" aria-selected="true">Partits</button><button role="tab" data-v="horaris" aria-selected="false">Dinars i fotos</button></div>
     <div class="upd" id="upd"><span class="dot"></span>Carregant…</div>
   </div>
   <div id="err" class="err" hidden></div>
 
+  <div id="v-horaris" hidden>
+  <section>
+    <h2>Foto d'equip</h2>
+    <div class="card info-card">
+      <div class="big">Dissabte 5 · <b>19:30 – 19:40</b></div>
+      <p>Fotografies individuals i d'equip del Joventut Badalona (masculí), després del partit contra el Bàsquet Girona.</p>
+      <p class="muted">Venda de les fotos: diumenge 6, dilluns 7 i dimarts 8, a la grada del Pavelló Debama (quadrat).</p>
+    </div>
+  </section>
+  <section>
+    <h2>Dinars</h2>
+    <p class="note">A l'escola Lluís Piquer, al costat del pavelló. Horaris aproximats: millor arribar-hi una mica abans.
+      <a id="maps-dinar" target="_blank" rel="noopener">Com arribar ↗</a></p>
+    <div class="grid">
+      <div class="card info-card">
+        <h3>Diumenge 6</h3>
+        <div class="big"><b>13:15 – 13:45</b></div>
+        <p class="muted">Entre el partit de les 11:20 (UE Mataró) i el de les 16:20 (Casademont Zaragoza).</p>
+      </div>
+      <div class="card info-card">
+        <h3>Dilluns 7</h3>
+        <p class="muted">Depèn de la posició al grup D i del resultat del partit del matí.</p>
+        <p class="now" id="dinar7-ara" hidden></p>
+        <div class="dn" id="dinar7"></div>
+      </div>
+    </div>
+    <p class="note">Dissabte 5 i dimarts 8 no hi ha dinar al programa de l'organització.</p>
+  </section>
+  </div>
+
+  <div id="v-partits">
   <section>
     <h2>Joventut</h2>
     <div class="card" id="us"></div>
@@ -151,7 +196,7 @@
   <section>
     <h2>Classificació</h2>
     <p class="note" id="cl-note">2 punts per victòria i 1 per derrota.</p>
-    <div class="grid" id="groups"></div>
+    <div class="grid groups" id="groups"></div>
   </section>
 
   <section>
@@ -165,6 +210,8 @@
     <p class="note"><label class="filter"><input type="checkbox" id="only"> Només els del Joventut</label></p>
     <div class="grid" id="days"></div>
   </section>
+
+  </div>
 
   <footer>
     <span>Calendari: organització del torneig (CB Parets). Resultats: Leverade, s'actualitza cada minut. Toca un partit per veure on es juga.</span>
@@ -215,20 +262,20 @@
     ['06', '16:20', 3, 'm', 'Joventut Badalona', 'Casademont Zaragoza'], ['06', '16:20', 4, 'm', 'Bàsquet Girona', 'UE Mataró'],
     ['06', '17:30', 1, 'm', 'FC Barcelona', 'Ratiopharm Ulm'], ['06', '17:30', 2, 'm', 'El Olivar', 'Uros de Rivas'],
     ['06', '17:30', 3, 'm', 'Valencia BC', 'CB Hospitalet'], ['06', '17:30', 4, 'm', 'SESE', 'Basket Almeda'],
-    // Fase final masculina
-    ['07', '09:00', 3, 'm', '1r A', '2n B', 'Quarts de final 1'], ['07', '09:00', 2, 'm', '1r B', '2n A', 'Quarts de final 2'],
-    ['07', '10:10', 2, 'm', '1r D', '2n C', 'Quarts de final 5'], ['07', '10:10', 4, 'm', '1r C', '2n D', 'Quarts de final 6'],
-    ['07', '09:00', 1, 'm', '3r B', '4t A', 'Llocs 9-16 · partit 3'], ['07', '09:00', 4, 'm', '3r A', '4t B', 'Llocs 9-16 · partit 4'],
-    ['07', '10:10', 1, 'm', '3r D', '4t C', 'Llocs 9-16 · partit 7'], ['07', '10:10', 3, 'm', '3r C', '4t D', 'Llocs 9-16 · partit 8'],
-    ['07', '13:40', 3, 'm', 'Guanyador 3', 'Guanyador 4', 'Llocs 9-12'], ['07', '13:40', 4, 'm', 'Perdedor 3', 'Perdedor 4', 'Llocs 13-16'],
-    ['07', '14:45', 12, 'm', 'Guanyador QF 1', 'Guanyador QF 2', 'Semifinal 1'],
-    ['07', '14:50', 3, 'm', 'Perdedor 7', 'Perdedor 8', 'Llocs 13-16'], ['07', '14:50', 4, 'm', 'Perdedor QF 1', 'Perdedor QF 2', 'Llocs 5-8'],
-    ['07', '16:00', 3, 'm', 'Guanyador 7', 'Guanyador 8', 'Llocs 9-12'], ['07', '16:00', 4, 'm', 'Perdedor QF 5', 'Perdedor QF 6', 'Llocs 5-8'],
-    ['07', '17:45', 12, 'm', 'Guanyador QF 5', 'Guanyador QF 6', 'Semifinal 2'],
-    ['08', '08:40', 1, 'm', 'Per decidir', 'Per decidir', 'Lloc 15-16'], ['08', '08:40', 2, 'm', 'Per decidir', 'Per decidir', 'Lloc 11-12'],
-    ['08', '08:40', 4, 'm', 'Per decidir', 'Per decidir', 'Lloc 5-6'], ['08', '09:50', 2, 'm', 'Per decidir', 'Per decidir', 'Lloc 13-14'],
+    // Fase final masculina. 8a columna: identificador del partit, per a «Guanyador <id>» / «Perdedor <id>»
+    ['07', '09:00', 3, 'm', '1r A', '2n B', 'Quarts de final 1', 'QF 1'], ['07', '09:00', 2, 'm', '1r B', '2n A', 'Quarts de final 2', 'QF 2'],
+    ['07', '10:10', 2, 'm', '1r D', '2n C', 'Quarts de final 5', 'QF 5'], ['07', '10:10', 4, 'm', '1r C', '2n D', 'Quarts de final 6', 'QF 6'],
+    ['07', '09:00', 1, 'm', '3r B', '4t A', 'Llocs 9-16 · partit 3', '3'], ['07', '09:00', 4, 'm', '3r A', '4t B', 'Llocs 9-16 · partit 4', '4'],
+    ['07', '10:10', 1, 'm', '3r D', '4t C', 'Llocs 9-16 · partit 7', '7'], ['07', '10:10', 3, 'm', '3r C', '4t D', 'Llocs 9-16 · partit 8', '8'],
+    ['07', '13:40', 3, 'm', 'Guanyador 3', 'Guanyador 4', 'Llocs 9-12 (A)', '9-12 A'], ['07', '13:40', 4, 'm', 'Perdedor 3', 'Perdedor 4', 'Llocs 13-16 (A)', '13-16 A'],
+    ['07', '14:45', 12, 'm', 'Guanyador QF 1', 'Guanyador QF 2', 'Semifinal 1', 'semifinal 1'],
+    ['07', '14:50', 3, 'm', 'Perdedor 7', 'Perdedor 8', 'Llocs 13-16 (B)', '13-16 B'], ['07', '14:50', 4, 'm', 'Perdedor QF 1', 'Perdedor QF 2', 'Llocs 5-8 (A)', '5-8 A'],
+    ['07', '16:00', 3, 'm', 'Guanyador 7', 'Guanyador 8', 'Llocs 9-12 (B)', '9-12 B'], ['07', '16:00', 4, 'm', 'Perdedor QF 5', 'Perdedor QF 6', 'Llocs 5-8 (B)', '5-8 B'],
+    ['07', '17:45', 12, 'm', 'Guanyador QF 5', 'Guanyador QF 6', 'Semifinal 2', 'semifinal 2'],
+    ['08', '08:40', 1, 'm', 'Perdedor 13-16 A', 'Perdedor 13-16 B', 'Lloc 15-16'], ['08', '08:40', 2, 'm', 'Perdedor 9-12 A', 'Perdedor 9-12 B', 'Lloc 11-12'],
+    ['08', '08:40', 4, 'm', 'Guanyador 5-8 A', 'Guanyador 5-8 B', 'Lloc 5-6'], ['08', '09:50', 2, 'm', 'Guanyador 13-16 A', 'Guanyador 13-16 B', 'Lloc 13-14'],
     ['08', '09:50', 4, 'm', 'Perdedor semifinal 1', 'Perdedor semifinal 2', 'Lloc 3-4'],
-    ['08', '11:00', 3, 'm', 'Per decidir', 'Per decidir', 'Lloc 9-10'], ['08', '11:00', 4, 'm', 'Per decidir', 'Per decidir', 'Lloc 7-8'],
+    ['08', '11:00', 3, 'm', 'Guanyador 9-12 A', 'Guanyador 9-12 B', 'Lloc 9-10'], ['08', '11:00', 4, 'm', 'Perdedor 5-8 A', 'Perdedor 5-8 B', 'Lloc 7-8'],
     ['08', '12:40', 12, 'm', 'Guanyador semifinal 1', 'Guanyador semifinal 2', 'FINAL'],
   ];
   const DAYS = ['Diumenge', 'Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte'];
@@ -244,18 +291,39 @@
               cbsantfeliuencb: 'cbsantfeliuenc2', joventutdebadalona: 'joventutbadalona', joventutdebadalona2: 'joventutbadalona2',
               basquetmanresa: 'basquetmanresa', baximanresa: 'basquetmanresa' })[k] || k;
   };
+  // Escuts que no són a Leverade (els passa l'usuari)
+  const OWN_LOGOS = { urosderivas: 'escuts/uros-de-rivas.png' };
   let gender = 'm', lev = { m: null, f: null }, logos = {}, timer = null, list = [];
 
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   try { if (localStorage.getItem('only') === '1') $('only').checked = true; } catch (e) {}
   $('maps-top').href = mapsUrl(PAV.q.maps);
+  $('maps-dinar').href = mapsUrl('Escola Lluís Piquer, Parets del Vallès');
+  // Dinar del dilluns 7 segons la posició al grup D (PDF: «Guanyador/Perdedor» del partit del matí)
+  const DINAR7 = [['1r del grup', 'guanyant el quart: 14:15 – 14:45', 'perdent: 13:45 – 14:15'],
+                  ['2n del grup', 'guanyant el quart: 14:15 – 14:45', 'perdent: 12:45 – 13:15'],
+                  ['3r del grup', 'guanyant: 13:15 – 13:45', 'perdent: 12:45 – 13:15'],
+                  ['4t del grup', 'guanyant o perdent: 12:45 – 13:15', '']];
+  $('dinar7').innerHTML = DINAR7.map(([p, a, b]) => `<div class="r" data-pos="${p[0]}"><span>${p}</span><b>${a.split(': ')[1]}</b>` +
+    `<span style="grid-column:1/3;font-size:15px">${a.split(': ')[0]}${b ? ` · ${b.split(': ')[0]}: <b>${b.split(': ')[1]}</b>` : ''}</span></div>`).join('');
+  // Pestanyes: partits / dinars i fotos (recordada i amb #horaris a l'adreça)
+  const setView = v => {
+    for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.v === v));
+    $('v-partits').hidden = v !== 'partits'; $('v-horaris').hidden = v !== 'horaris';
+    try { localStorage.setItem('vista', v); } catch (e) {}
+    history.replaceState(null, '', v === 'horaris' ? '#horaris' : location.pathname + location.search);
+  };
+  for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => setView(b.dataset.v);
+  let v0 = location.hash === '#horaris' ? 'horaris' : 'partits';
+  try { if (!location.hash && localStorage.getItem('vista') === 'horaris') v0 = 'horaris'; } catch (e) {}
+  setView(v0);
 
   const local = (d, h) => new Date(`2026-12-${d}T${h}:00+01:00`);
   const startKey = dt => dt.toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 16).replace(' ', 'T');
   const pdf = g => S.filter(r => r[3] === g).map(r => ({
     start: local(r[0], r[1]), pista: r[2], home: { name: r[4] }, away: { name: r[5] }, score: null, finished: false,
     phase: r[6] || ('Grup ' + Object.keys(GROUPS[g]).find(k => GROUPS[g][k].some(t => key(t) === key(r[4])))), group: !r[6],
-    slot: !!r[6] }));
+    slot: !!r[6], id: r[7] || null, refs: r[6] ? [r[4], r[5]] : null }));
 
   async function get(path) {
     const r = await fetch(API + path, { headers: { Accept: 'application/vnd.api+json' } });
@@ -309,13 +377,60 @@
                score: m.score || null, finished: m.finished && !!m.score };
     });
     for (const m of L) if (!used.has(m) && m.home && m.away) out.push({ ...m, slot: false });   // canvis d'horari
-    return out.sort((a, b) => a.start - b.start);
+    if (PROVA) fake(out);
+    return resolve(out.sort((a, b) => a.start - b.start), g);
   }
 
-  const crest = t => { const u = t && logos[key(t.name)];
+  // ?prova=grups|dilluns|tot: resultats inventats (sempre els mateixos) per veure com avança la web; no surt mai sol
+  const PROVA = qs.get('prova');
+  function fake(ms) {
+    const until = { grups: '2026-12-07T00:00', dilluns: '2026-12-07T12:00', tarda: '2026-12-08T00:00', tot: '2027-01-01T00:00' }[PROVA];
+    if (!until) return;
+    let seed = 7;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (const m of ms.sort((a, b) => a.start - b.start)) {
+      if (m.start >= new Date(until + ':00+01:00')) continue;
+      let a = 40 + Math.floor(rnd() * 40), b = 40 + Math.floor(rnd() * 40);
+      if (a === b) a++;
+      if (isUs(m.home.name)) a = b + 5; else if (isUs(m.away.name)) b = a + 5;   // el Joventut guanya a la prova
+      m.score = [a, b]; m.finished = true;
+    }
+  }
+
+  // A mesura que avança el torneig: «2n B» = el 2n del grup B quan el grup s'ha acabat; «Guanyador QF 1» / «Perdedor 7»
+  // = qui ha guanyat o perdut aquell partit quan té resultat. Leverade, si ja hi ha posat els equips, mana.
+  function resolve(ms, g) {
+    const st = standings(g, ms), ORD = { r: 0, n: 1, t: 3, 'è': 4 };
+    const done = k => { const n = (GROUPS[g][k] || []).length;
+      return ms.filter(m => m.group && m.phase === 'Grup ' + k && m.finished && m.score).length >= n * (n - 1) / 2; };
+    const byId = {}; for (const m of ms) if (m.id) byId[m.id] = m;
+    const team = (label, depth = 0) => {
+      let x = /^(\d)(r|n|t|è)\s+([A-D])$/.exec(label);
+      if (x) { const k = x[3]; return done(k) && st[k] && st[k][+x[1] - 1] ? st[k][+x[1] - 1].t : null; }
+      x = /^(Guanyador|Perdedor)\s+(.+)$/.exec(label);
+      if (x && depth < 6) {
+        const m = byId[x[2]];
+        if (!m || !m.finished || !m.score || m.score[0] === m.score[1]) return null;
+        const h = m.slot ? team(m.refs[0], depth + 1) : m.home, a = m.slot ? team(m.refs[1], depth + 1) : m.away;
+        if (!h || !a) return null;
+        const homeWon = m.score[0] > m.score[1];
+        return x[1] === 'Guanyador' ? (homeWon ? h : a) : (homeWon ? a : h);
+      }
+      return null;
+    };
+    for (const m of ms) if (m.slot && m.refs) {
+      const h = team(m.refs[0]), a = team(m.refs[1]);
+      if (h) m.home = { name: h.name, from: m.refs[0] };
+      if (a) m.away = { name: a.name, from: m.refs[1] };
+      m.slot = !(h && a);
+    }
+    return ms;
+  }
+
+  const crest = t => { const u = t && (OWN_LOGOS[key(t.name)] || logos[key(t.name)]);
     return u ? `<img class="crest" src="${esc(u)}" alt="" loading="lazy">`
              : `<span class="crest ph">${/^(\d|guanyador|perdedor|per decidir)/i.test(t?.name || '') ? '' : esc((t?.name || '?').replace(/[^A-Za-zÀ-ú0-9]/g, '').slice(0, 2).toUpperCase())}</span>`; };
-  const tn = t => `<span class="tn">${crest(t)}<span>${esc(t?.name || 'Per decidir')}</span></span>`;
+  const tn = t => `<span class="tn">${crest(t)}<span>${esc(t?.name || 'Per decidir')}${t?.from ? ` <small class="from">(${esc(t.from)})</small>` : ''}</span></span>`;
   const hm = d => d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
   const dayKey = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
   const dayName = k => { const d = new Date(k + 'T12:00:00'); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
@@ -384,6 +499,7 @@
       : '<div class="empty">Sense partits.</div>';
 
     const st = standings(gender, ms);
+    dinar(ms, st);
     $('cl-note').textContent = anyResult ? '2 punts per victòria i 1 per derrota. Només compten els partits acabats.'
                                          : 'Encara no s’ha jugat cap partit: els grups com els ha fet l’organització.';
     // 27/11: graella en lloc de taula (al Safari del mòbil la columna del nom quedava sense espai)
@@ -408,6 +524,26 @@
     for (const m of ms.filter(m => !only || ours(m))) (byDay[dayKey(m.start)] ||= []).push(m);
     $('days').innerHTML = Object.keys(byDay).sort().map(k =>
       `<div class="card day"><h3>${esc(dayName(k))}</h3>${byDay[k].map(m => matchHtml(m)).join('')}</div>`).join('');
+  }
+
+  // Dinar del dilluns 7: quan el grup D s'ha acabat es marca la nostra fila; quan s'ha jugat el partit del matí,
+  // l'hora exacta (PDF: Guanyador/Perdedor de cada partit)
+  function dinar(ms, st) {
+    const box = $('dinar7'), out = $('dinar7-ara');
+    const D = ms.filter(m => m.group && m.phase === 'Grup D');
+    const doneD = D.length && D.every(m => m.finished && m.score);
+    const pos = doneD ? (st.D || []).findIndex(r => isUs(r.t.name)) + 1 : 0;
+    for (const el of box.querySelectorAll('.r')) el.classList.toggle('us', +el.dataset.pos === pos);
+    const MID = { 1: 'QF 5', 2: 'QF 6', 3: '7', 4: '8' }[pos];
+    const SLOT = { 'QF 5': ['14:15 – 14:45', '13:45 – 14:15'], 'QF 6': ['14:15 – 14:45', '12:45 – 13:15'],
+                   '7': ['13:15 – 13:45', '12:45 – 13:15'], '8': ['12:45 – 13:15', '12:45 – 13:15'] }[MID];
+    let txt = '';
+    if (pos) {
+      const m = ms.find(x => x.id === MID), won = m && m.finished && m.score ? (isUs(m.home.name) ? m.score[0] > m.score[1] : m.score[1] > m.score[0]) : null;
+      txt = won == null ? `Som ${['1r', '2n', '3r', '4t'][pos - 1]} del grup: ${SLOT[0] === SLOT[1] ? SLOT[0] : `${SLOT[0]} si guanyem, ${SLOT[1]} si perdem`}.`
+                        : `Dinar del dilluns: <b>${won ? SLOT[0] : SLOT[1]}</b> (${won ? 'hem guanyat' : 'hem perdut'} el partit del matí).`;
+    }
+    out.innerHTML = txt; out.hidden = !txt;
   }
 
   function openMatch(m) {
