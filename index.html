@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneig Vila de Parets</title>
+<meta name="description" content="Resultats, classificacions i partits del XXI Torneig Vila de Parets U13 (5-8 de desembre de 2026), en directe des de Leverade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0d12; --ink-2: #151922; --ink-3: #1d2230; --line: rgba(255,255,255,.10);
+    --text: #f3f4f6; --muted: #9aa3b2; --gold: #e6be5a; --gold-ink: #0b0d12;
+    --win: #2fb36b; --loss: #e24d4d; --us: rgba(230,190,90,.14);
+  }
+  :root[data-theme="light"] {
+    --ink: #f4f1ea; --ink-2: #ffffff; --ink-3: #ece7dc; --line: rgba(0,0,0,.10);
+    --text: #14161c; --muted: #5d6573; --gold: #b08722; --gold-ink: #ffffff; --us: rgba(176,135,34,.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--text); }
+  body { font-family: 'Barlow Condensed', system-ui, sans-serif; font-weight: 500; font-size: 18px; line-height: 1.25;
+         -webkit-text-size-adjust: 100%; }
+  a { color: var(--gold); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
+  header { position: relative; overflow: hidden; padding: 28px 0 22px; border-bottom: 4px solid var(--gold);
+           background: linear-gradient(115deg, var(--ink-2) 0 55%, var(--ink-3) 55% 100%); }
+  header .wrap { padding-bottom: 0; }
+  .kicker { color: var(--gold); letter-spacing: 4px; font-weight: 700; font-size: 15px; text-transform: uppercase; }
+  h1 { margin: 6px 0 4px; font-size: clamp(34px, 7vw, 58px); font-weight: 800; font-style: italic; text-transform: uppercase;
+       line-height: .95; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 18px 0 6px; }
+  .tabs { display: inline-flex; background: var(--ink-2); border: 1px solid var(--line); }
+  .tabs button { font: inherit; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 16px;
+                 color: var(--muted); background: none; border: 0; padding: 9px 16px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--gold); color: var(--gold-ink); }
+  .upd { color: var(--muted); font-size: 15px; letter-spacing: 1px; }
+  .upd b { color: var(--text); font-weight: 700; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--win); margin-right: 6px;
+         vertical-align: 1px; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  section { margin-top: 28px; }
+  h2 { display: inline-block; margin: 0 0 12px; padding: 4px 22px 5px 16px; background: var(--gold); color: var(--gold-ink);
+       font-size: 22px; font-weight: 800; font-style: italic; letter-spacing: 3px; text-transform: uppercase;
+       clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+  .note { color: var(--muted); font-size: 16px; margin: -4px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .card { background: var(--ink-2); border: 1px solid var(--line); border-bottom: 3px solid var(--gold); }
+  .card h3 { margin: 0; padding: 10px 14px 8px; font-size: 20px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+             border-bottom: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { color: var(--muted); font-weight: 600; font-size: 14px; letter-spacing: 1.5px; text-align: center; padding: 7px 4px; }
+  td { padding: 7px 4px; text-align: center; border-top: 1px solid var(--line); font-size: 18px; }
+  td.team, th.team { text-align: left; }
+  td.pts { color: var(--gold); font-weight: 800; font-size: 20px; }
+  tr.us td { background: var(--us); font-weight: 700; }
+  .tn { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .tn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crest { width: 26px; height: 26px; object-fit: contain; flex: none; border-radius: 3px; background: #fff; }
+  .crest.ph { display: inline-grid; place-items: center; background: var(--ink-3); color: var(--muted); font-size: 12px; }
+  .day h3 { color: var(--gold); }
+  .match { display: grid; grid-template-columns: 58px 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 14px;
+           border-top: 1px solid var(--line); }
+  .match:first-of-type { border-top: 0; }
+  .match.us { background: var(--us); }
+  .match .h { color: var(--muted); font-weight: 700; font-size: 17px; line-height: 1.1; }
+  .match .h small { display: block; font-size: 13px; letter-spacing: 1px; font-weight: 600; }
+  .match .teams { display: grid; gap: 5px; min-width: 0; }
+  .match .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+  .match .row .s { font-weight: 800; font-size: 21px; min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+  .match .row.w .tn span, .match .row.w .s { color: var(--text); }
+  .match .row.l .tn span, .match .row.l .s { color: var(--muted); }
+  .match .meta { grid-column: 2 / 4; color: var(--muted); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 2px;
+         background: var(--ink-3); color: var(--muted); text-transform: uppercase; }
+  .tag.live { background: var(--loss); color: #fff; }
+  .tag.fin { background: var(--ink-3); color: var(--text); }
+  .filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 16px; letter-spacing: 1px;
+            text-transform: uppercase; cursor: pointer; user-select: none; }
+  .filter input { accent-color: var(--gold); width: 18px; height: 18px; }
+  .empty { padding: 18px 14px; color: var(--muted); }
+  .err { margin-top: 18px; padding: 12px 14px; border-left: 4px solid var(--loss); background: var(--ink-2); color: var(--text); }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px;
+           display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  .theme { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); padding: 4px 10px; cursor: pointer; }
+  .skeleton { height: 120px; background: linear-gradient(90deg, var(--ink-2), var(--ink-3), var(--ink-2)); background-size: 200% 100%;
+              animation: sk 1.4s infinite; border: 1px solid var(--line); }
+  @keyframes sk { to { background-position: -200% 0; } }
+  @media (max-width: 520px) { td, th { padding: 6px 2px; } th.hide-s, td.hide-s { display: none; } .tabs button { padding: 8px 11px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">XXI Torneig · U13 · 5-8 desembre 2026</div>
+    <h1>Torneig Vila de Parets</h1>
+    <div class="sub">Parets del Vallès · Pavelló Debama i Pavelló MC Donalds</div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-g="m" aria-selected="true">Masculí</button>
+      <button role="tab" data-g="f" aria-selected="false">Femení</button>
+    </div>
+    <div class="upd" id="upd"><span class="dot"></span>Carregant…</div>
+  </div>
+  <div id="err" class="err" hidden></div>
+
+  <section id="s-us">
+    <h2>Joventut</h2>
+    <div class="card" id="us"><div class="skeleton"></div></div>
+  </section>
+
+  <section>
+    <h2>Classificació</h2>
+    <p class="note">2 punts per victòria i 1 per derrota. Només compten els partits acabats.</p>
+    <div class="grid" id="groups"><div class="skeleton"></div><div class="skeleton"></div></div>
+  </section>
+
+  <section id="s-final" hidden>
+    <h2>Fase final</h2>
+    <div class="grid" id="final"></div>
+  </section>
+
+  <section>
+    <h2>Partits</h2>
+    <p class="note"><label class="filter"><input type="checkbox" id="only"> Només els del Joventut</label></p>
+    <div class="grid" id="days"><div class="skeleton"></div></div>
+  </section>
+
+  <footer>
+    <span>Dades: Leverade · CB Parets (s'actualitza cada minut). Els resultats surten quan l'organització els publica.</span>
+    <button class="theme" id="theme" type="button">Clar / fosc</button>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const API = 'https://api.leverade.com';
+  const qs = new URLSearchParams(location.search);
+  const YEAR = qs.get('any') === '2025' ? 2025 : 2026;          // ?any=2025: l'edició anterior (per veure com queda)
+  const TOURN = YEAR === 2025 ? { m: 1326600, f: 1326599 } : { m: 1344716, f: 1344714 };
+  const DAYS = ['Diumenge', 'Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte'];
+  const MONTHS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let gender = 'm', data = { m: null, f: null }, timer = null;
+
+  // Joventut: al masculí «Joventut Badalona» / «Club Joventut Badalona»; al femení dos equips (… i … 2)
+  const isUs = name => /joventut/i.test(name || '');
+
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  try { if (localStorage.getItem('only') === '1') $('only').checked = true; } catch (e) {}
+  try { const g = localStorage.getItem('gender'); if (g === 'f' || g === 'm') gender = g; } catch (e) {}
+
+  async function get(path) {
+    const r = await fetch(API + path, { headers: { Accept: 'application/vnd.api+json' } });
+    if (!r.ok) throw new Error('Leverade ' + r.status);
+    return r.json();
+  }
+  const utc = s => s ? new Date(s.replace(' ', 'T') + 'Z') : null;   // Leverade dona les hores en UTC
+
+  async function load(g) {
+    const groups = (await get(`/groups?filter=tournament.id:${TOURN[g]}&page[size]=50`)).data
+      .map(x => ({ id: x.id, name: x.attributes.name, order: x.attributes.order }));
+    const all = await Promise.all(groups.map(gr =>
+      get(`/matches?filter=round.group.id:${gr.id}&include=results,teams,facility&page[size]=100`).then(d => ({ gr, d }))));
+    const teams = {}, matches = [];
+    for (const { gr, d } of all) {
+      const inc = {};
+      for (const i of d.included || []) inc[i.type + ':' + i.id] = i;
+      for (const i of d.included || []) if (i.type === 'team')
+        teams[i.id] = { id: i.id, name: (i.attributes.name || '').trim(), logo: i.meta?.avatar?.large || null };
+      for (const m of d.data) {
+        const a = m.attributes, home = m.meta?.home_team, away = m.meta?.away_team;
+        const tot = {};
+        for (const r of m.relationships.results?.data || []) {
+          const x = inc['result:' + r.id];
+          if (x && !x.relationships?.period?.data) tot[x.relationships?.team?.data?.id] = x.attributes.value;
+        }
+        const fac = m.relationships.facility?.data && inc['facility:' + m.relationships.facility.data.id];
+        matches.push({ id: m.id, group: gr, start: utc(a.datetime), home, away,
+                       score: (home in tot && away in tot) ? [tot[home], tot[away]] : null,
+                       finished: !!a.finished, canceled: !!a.canceled, place: fac?.attributes?.name || '' });
+      }
+    }
+    matches.sort((a, b) => (a.start || 0) - (b.start || 0));
+    return { groups, teams, matches };
+  }
+
+  const crest = t => t?.logo ? `<img class="crest" src="${esc(t.logo)}" alt="" loading="lazy">` : `<span class="crest ph">?</span>`;
+  const tn = t => `<span class="tn">${crest(t)}<span>${esc(t?.name || 'Per decidir')}</span></span>`;
+  const hm = d => d ? d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+  const dayKey = d => d ? d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) : 'zz';
+  const dayName = k => { if (k === 'zz') return 'Sense data'; const d = new Date(k + 'T12:00:00');
+    return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+
+  function status(m) {
+    if (m.canceled) return '<span class="tag">Anul·lat</span>';
+    if (m.finished) return '<span class="tag fin">Final</span>';
+    const now = Date.now();
+    if (m.start && now >= m.start && now < +m.start + 75 * 60000) return '<span class="tag live">En joc</span>';
+    return '';
+  }
+
+  function matchHtml(m, D, showGroup) {
+    const h = D.teams[m.home], a = D.teams[m.away], s = m.score;
+    const w = s && m.finished ? (s[0] > s[1] ? [' w', ' l'] : s[0] < s[1] ? [' l', ' w'] : ['', '']) : ['', ''];
+    const us = isUs(h?.name) || isUs(a?.name);
+    const gname = m.group.name.replace(/^Grupo/i, 'Grup');
+    return `<div class="match${us ? ' us' : ''}">
+      <div class="h">${hm(m.start)}${showGroup ? `<small>${esc(gname)}</small>` : ''}</div>
+      <div class="teams">
+        <div class="row${w[0]}">${tn(h)}<span class="s">${s ? esc(s[0]) : ''}</span></div>
+        <div class="row${w[1]}">${tn(a)}<span class="s">${s ? esc(s[1]) : ''}</span></div>
+      </div>
+      <div>${status(m)}</div>
+      ${m.place ? `<div class="meta">${esc(m.place.replace('PABELLÓN', 'Pavelló'))}</div>` : ''}
+    </div>`;
+  }
+
+  function standings(D, gr) {
+    const rows = {};
+    for (const m of D.matches.filter(m => m.group.id === gr.id)) {
+      for (const id of [m.home, m.away]) if (id && !rows[id])
+        rows[id] = { t: D.teams[id], pj: 0, pg: 0, pp: 0, pf: 0, pc: 0, pts: 0 };
+      if (m.finished && m.score && rows[m.home] && rows[m.away]) {
+        const [x, y] = m.score;
+        for (const [id, f, c] of [[m.home, x, y], [m.away, y, x]]) {
+          const r = rows[id]; r.pj++; r.pf += f; r.pc += c;
+          if (f > c) { r.pg++; r.pts += 2; } else { r.pp++; r.pts += 1; }
+        }
+      }
+    }
+    return Object.values(rows).sort((a, b) => b.pts - a.pts || (b.pf - b.pc) - (a.pf - a.pc) || b.pf - a.pf ||
+                                            (a.t?.name || '').localeCompare(b.t?.name || ''));
+  }
+
+  function render() {
+    const D = data[gender];
+    if (!D) return;
+    const isGroup = gr => /^grup/i.test(gr.name);
+    const groupStage = D.groups.filter(isGroup), finals = D.groups.filter(g => !isGroup(g));
+
+    // Joventut
+    const ours = D.matches.filter(m => isUs(D.teams[m.home]?.name) || isUs(D.teams[m.away]?.name));
+    $('us').innerHTML = ours.length ? ours.map(m =>
+      matchHtml(m, D, true).replace('<div class="h">', `<div class="h"><small>${esc(dayName(dayKey(m.start)).split(' ').slice(0, 2).join(' '))}</small>`)).join('')
+      : `<div class="empty">Encara no hi ha partits publicats a Leverade. Calendari del masculí (grup D): dissabte 5 a les 16:30 contra el Bàsquet Girona; diumenge 6 a les 11:20 contra l'UE Mataró i a les 16:20 contra el Casademont Zaragoza.</div>`;
+
+    // Classificació
+    $('groups').innerHTML = groupStage.length ? groupStage.map(gr => {
+      const rows = standings(D, gr);
+      return `<div class="card"><h3>${esc(gr.name.replace(/^Grupo/i, 'Grup'))}</h3><table>
+        <thead><tr><th>#</th><th class="team">Equip</th><th>PJ</th><th>G</th><th>P</th><th class="hide-s">PF</th><th class="hide-s">PC</th><th>Dif</th><th>Pts</th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr class="${isUs(r.t?.name) ? 'us' : ''}"><td>${i + 1}</td><td class="team">${tn(r.t)}</td>
+          <td>${r.pj}</td><td>${r.pg}</td><td>${r.pp}</td><td class="hide-s">${r.pf}</td><td class="hide-s">${r.pc}</td>
+          <td>${r.pf - r.pc > 0 ? '+' : ''}${r.pf - r.pc}</td><td class="pts">${r.pts}</td></tr>`).join('') ||
+          '<tr><td colspan="9" class="empty">Sense equips encara</td></tr>'}</tbody></table></div>`;
+    }).join('') : '<div class="card"><div class="empty">Els grups encara no són a Leverade.</div></div>';
+
+    // Fase final
+    const fm = D.matches.filter(m => finals.some(g => g.id === m.group.id));
+    $('s-final').hidden = !fm.length;
+    $('final').innerHTML = finals.map(gr => {
+      const ms = fm.filter(m => m.group.id === gr.id);
+      return ms.length ? `<div class="card"><h3>${esc(gr.name)}</h3>${ms.map(m => matchHtml(m, D, false)).join('')}</div>` : '';
+    }).join('');
+
+    // Partits per dia
+    const only = $('only').checked;
+    const list = D.matches.filter(m => !only || isUs(D.teams[m.home]?.name) || isUs(D.teams[m.away]?.name));
+    const byDay = {};
+    for (const m of list) (byDay[dayKey(m.start)] ||= []).push(m);
+    $('days').innerHTML = Object.keys(byDay).sort().map(k =>
+      `<div class="card day"><h3>${esc(dayName(k))}</h3>${byDay[k].map(m => matchHtml(m, D, true)).join('')}</div>`).join('') ||
+      '<div class="card"><div class="empty">Encara no hi ha partits publicats.</div></div>';
+    $('s-us').hidden = false;
+  }
+
+  async function refresh() {
+    clearTimeout(timer);
+    try {
+      data[gender] = await load(gender);
+      $('err').hidden = true;
+      render();
+      $('upd').innerHTML = `<span class="dot"></span>Actualitzat a les <b>${new Date().toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' })}</b>${YEAR === 2025 ? ' · edició 2025' : ''}`;
+    } catch (e) {
+      $('err').hidden = false;
+      $('err').textContent = "No he pogut llegir les dades de Leverade (" + e.message + "). Ho torno a provar d'aquí a un minut.";
+    }
+    timer = setTimeout(refresh, 60000);
+  }
+
+  for (const b of document.querySelectorAll('.tabs button')) {
+    b.setAttribute('aria-selected', String(b.dataset.g === gender));
+    b.onclick = () => {
+      gender = b.dataset.g;
+      try { localStorage.setItem('gender', gender); } catch (e) {}
+      for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-selected', String(x === b));
+      if (data[gender]) render();
+      refresh();
+    };
+  }
+  $('only').onchange = () => { try { localStorage.setItem('only', $('only').checked ? '1' : '0'); } catch (e) {} render(); };
+  $('theme').onclick = () => {
+    const cur = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = cur;
+    try { localStorage.setItem('theme', cur); } catch (e) {}
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  refresh();
+})();
+</script>
+</body>
+</html>
