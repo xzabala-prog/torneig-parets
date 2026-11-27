@@ -442,7 +442,7 @@
       lev[gender] = L;
       $('err').hidden = true;
       render();
-      $('upd').innerHTML = (L.length ? '<span class="dot"></span>Resultats actualitzats a les <b>' +
+      $('upd').innerHTML = (L.some(m => m.finished && m.score) ? '<span class="dot"></span>Resultats actualitzats a les <b>' +
         new Date().toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }) + '</b>'
         : '<span class="dot off"></span>Calendari de l’organització · resultats quan comenci') + (DEMO ? ' · edició 2025' : '');
     } catch (e) {
