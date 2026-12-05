@@ -133,6 +133,13 @@
   .dlg .vs .sc { font-size: 40px; font-weight: 800; font-style: italic; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dlg .info { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 18px; }
   .dlg .info div { display: flex; gap: 10px; }
+  .dlg .parc { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 17px; text-align: center; }
+  .dlg .parc th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 1px; padding: 2px 4px; }
+  .dlg .parc td { padding: 3px 4px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .dlg .parc th + th, .dlg .parc td + td { width: 34px; }
+  .dlg .parc td:first-child { text-align: left; line-height: 1.15; }
+  .dlg .parc .f { color: var(--gold); font-weight: 800; }
+  .match .meta .q { text-transform: none; letter-spacing: 0; }
   .dlg .info b { color: var(--muted); font-weight: 600; min-width: 64px; text-transform: uppercase; letter-spacing: 1px; font-size: 15px; padding-top: 2px; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
@@ -237,6 +244,18 @@
   const YT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
   // Directes de YouTube dels partits del Joventut (hora d'inici → enllaç); també a directes.json del mateix lloc
+  // Parcials de les actes (parcials.json: el fa GitHub Actions cada 10 min llegint el PDF de l'acta de Leverade)
+  let PARC = {};
+  const PARC_URL = ['https://raw.githubusercontent.com/xzabala-prog/torneig-parets/main/parcials.json', 'parcials.json'];
+  // Parcials orientats local-visitant: [[l, v], ...] o null
+  function parc(m) {
+    const p = m.lid && PARC[m.lid], s = m.score;
+    if (!p || !p.parcials || !s) return null;
+    if (p.a === s[0] && p.b === s[1]) return p.parcials;
+    if (p.a === s[1] && p.b === s[0]) return p.parcials.map(([a, b]) => [b, a]);
+    return null;
+  }
+  const qName = i => i < 4 ? 'Q' + (i + 1) : 'PR' + (i - 3);
   let DIRECTES = { '2026-12-05T16:30': 'https://youtu.be/M6I5mzRG3QI' };
 
   // ---- Grups i calendari del PDF de l'organització (masculí en negre, femení en blau) ----
@@ -352,7 +371,7 @@
         const fac = m.relationships.facility?.data && inc['facility:' + m.relationships.facility.data.id];
         const pl = fac?.attributes?.name || '';
         const t = id => id && inc['team:' + id] ? { name: inc['team:' + id].attributes.name.trim() } : null;
-        out.push({ start: utc(a.datetime), pista: +((pl.match(/PISTA\s*(\d)/i) || [])[1] || 0) || (/CENTRAL/i.test(pl) ? 12 : 0),
+        out.push({ lid: m.id, acta: a.report || null, start: utc(a.datetime), pista: +((pl.match(/PISTA\s*(\d)/i) || [])[1] || 0) || (/CENTRAL/i.test(pl) ? 12 : 0),
                    place: pl, home: t(home), away: t(away), score: (home && away && Number.isFinite(tot[home]) && Number.isFinite(tot[away])) ? [tot[home], tot[away]] : null,
                    finished: !!a.finished, phase: gr.name.replace(/^Grupo/i, 'Grup'), group: /^grup/i.test(gr.name), gid: gr.id });
       }
@@ -374,7 +393,7 @@
       if (!m) return b;
       used.add(m);
       return { ...b, home: m.home || b.home, away: m.away || b.away, slot: b.slot && !(m.home && m.away),
-               score: m.score || null, finished: m.finished && !!m.score };
+               score: m.score || null, finished: m.finished && !!m.score, lid: m.lid, acta: m.acta };
     });
     for (const m of L) if (!used.has(m) && m.home && m.away) out.push({ ...m, slot: false });   // canvis d'horari
     if (PROVA) fake(out);
@@ -457,7 +476,7 @@
         <div class="row${w[1]}">${tn(m.away)}<span class="s">${s ? esc(s[1]) : ''}</span></div>
       </div>
       <div class="side">${status(m)}${link ? `<a class="yt" href="${esc(link)}" target="_blank" rel="noopener" title="Directe a YouTube" data-yt>${YT_SVG}</a>` : ''}</div>
-      <div class="meta">${esc(pav(m.pista).name)}${m.pista ? ' · ' + esc(pistaTxt(m.pista)) : ''}</div>
+      <div class="meta">${esc(pav(m.pista).name)}${m.pista ? ' · ' + esc(pistaTxt(m.pista)) : ''}${parc(m) ? ` · <span class="q">${parc(m).map(q => q.join('-')).join(' · ')}</span>` : ''}</div>
     </div>`;
   }
 
@@ -553,12 +572,15 @@
       <div class="vs"><div class="t">${crest(m.home)}<span>${esc(m.home.name)}</span></div>
         <div class="sc">${s ? `${esc(s[0])} - ${esc(s[1])}` : 'VS'}</div>
         <div class="t">${crest(m.away)}<span>${esc(m.away.name)}</span></div></div>
+      ${(q => q ? `<table class="parc"><tr><th></th>${q.map((_, i) => `<th>${qName(i)}</th>`).join('')}<th>FINAL</th></tr>
+        ${[0, 1].map(k => `<tr><td>${esc((k ? m.away : m.home).name)}</td>${q.map(x => `<td>${esc(x[k])}</td>`).join('')}<td class="f">${esc(s[k])}</td></tr>`).join('')}</table>` : '')(parc(m))}
       <div class="info">
         <div><b>Quan</b><span>${esc(d)} · ${hm(m.start)}${m.finished ? ' · acabat' : ''}</span></div>
         <div><b>On</b><span>${esc(p.name)}${m.pista ? ', ' + esc(pistaTxt(m.pista)) : ''}<br><small style="color:var(--muted)">${esc(ADDRESS)}</small></span></div>
       </div>
       <div class="btns"><a class="btn" href="${mapsUrl(p.maps)}" target="_blank" rel="noopener">${PIN_SVG} Com arribar</a>
-        ${link ? `<a class="btn red" href="${esc(link)}" target="_blank" rel="noopener">${YT_SVG} Directe a YouTube</a>` : ''}</div>`;
+        ${link ? `<a class="btn red" href="${esc(link)}" target="_blank" rel="noopener">${YT_SVG} Directe a YouTube</a>` : ''}
+        ${m.acta ? `<a class="btn" href="${esc(m.acta)}" target="_blank" rel="noopener">📄 Acta (PDF)</a>` : ''}</div>`;
     $('dlg').showModal();
   }
 
@@ -580,11 +602,18 @@
     render();
   }
 
+  async function loadParc() {
+    for (const u of PARC_URL) {
+      try { const r = await fetch(u + '?t=' + Math.floor(Date.now() / 60000)); if (r.ok) { PARC = await r.json(); return; } } catch (e) {}
+    }
+  }
+
   async function refresh() {
     clearTimeout(timer);
     try {
       const [L, dj] = await Promise.all([leverade(TOURN[gender]),
-        fetch('directes.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)]);
+        fetch('directes.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+        loadParc()]);
       if (dj) DIRECTES = { ...DIRECTES, ...dj };
       lev[gender] = L;
       $('err').hidden = true;
