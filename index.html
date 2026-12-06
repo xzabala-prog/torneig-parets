@@ -77,6 +77,11 @@
   td.team .tn { width: 100%; }
   .crest { width: 26px; height: 26px; object-fit: contain; flex: none; border-radius: 3px; background: #fff; }
   .crest.ph { display: inline-grid; place-items: center; background: var(--ink-3); color: var(--muted); font-size: 12px; font-weight: 700; }
+  .tn.fut { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; min-width: 0; }
+  .tn.fut .c { display: flex; align-items: center; gap: 6px; font-size: .85em; line-height: 1.15; }
+  .tn.fut .c .crest { width: 16px; height: 16px; flex: none; }
+  .tn.fut .c span { overflow: visible; text-overflow: clip; white-space: normal; }
+  .tn.fut .from { font-size: .7em; color: var(--muted); }
   .slot .crest.ph { background: transparent; border: 1px dashed var(--muted); }
   .match { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 14px;
            border-top: 1px solid var(--line); cursor: pointer; }
@@ -462,11 +467,38 @@
       }
       return null;
     };
+    // 6/12: Leverade no diu la pista: dos creuaments a la mateixa hora es poden aparellar al revés. Si els equips de
+    // Leverade són els que surten de la classificació per a l'altre creuament de la mateixa hora, s'intercanvien.
+    const same = (t, n) => t && n && key(t.name) === key(n.name);
+    const LEV = ['home', 'away', 'score', 'finished', 'lid', 'acta'];
+    for (const m of ms) if (m.refs && !m.slot && m.home && m.away) {
+      const fits = x => { const h = team(x.refs[0]), a = team(x.refs[1]);
+        return h && a && ((same(h, m.home) && same(a, m.away)) || (same(h, m.away) && same(a, m.home))); };
+      if (fits(m)) continue;
+      const o = ms.find(x => x !== m && x.refs && +x.start === +m.start && fits(x));
+      if (o) for (const k of LEV) [m[k], o[k]] = [o[k], m[k]];
+      if (o) [m.slot, o.slot] = [o.slot, m.slot];
+    }
     for (const m of ms) if (m.slot && m.refs) {
       const h = team(m.refs[0]), a = team(m.refs[1]);
       if (h) m.home = { name: h.name, from: m.refs[0] };
       if (a) m.away = { name: a.name, from: m.refs[1] };
       m.slot = !(h && a);
+    }
+    // 6/12: creuaments per decidir amb els equips que hi poden arribar («Dubai BC / Club Joventut Badalona»)
+    const cands = (label, depth = 0) => {
+      const t = team(label); if (t) return [t.name];
+      const x = /^(Guanyador|Perdedor)\s+(.+)$/.exec(label), m = x && byId[x[2]];
+      if (!m || depth > 3) return null;
+      const a = m.slot ? cands(m.refs[0], depth + 1) : m.home && [m.home.name];
+      const b = m.slot ? cands(m.refs[1], depth + 1) : m.away && [m.away.name];
+      const all = a && b ? [...a, ...b] : null;
+      return all && all.length <= 4 ? all : null;
+    };
+    for (const m of ms) if (m.slot && m.refs) for (const [i, side] of [[0, 'home'], [1, 'away']]) {
+      if (m[side] && m[side].from) continue;                     // ja se sap
+      const c = cands(m.refs[i]);
+      if (c && c.length > 1) m[side] = { name: c.join(' / '), from: m.refs[i], futur: c };
     }
     return ms;
   }
@@ -474,13 +506,15 @@
   const crest = t => { const u = t && (OWN_LOGOS[key(t.name)] || logos[key(t.name)]);
     return u ? `<img class="crest" src="${esc(u)}" alt="" loading="lazy">`
              : `<span class="crest ph">${/^(\d|guanyador|perdedor|per decidir)/i.test(t?.name || '') ? '' : esc((t?.name || '?').replace(/[^A-Za-zÀ-ú0-9]/g, '').slice(0, 2).toUpperCase())}</span>`; };
-  const tn = t => `<span class="tn">${crest(t)}<span>${esc(t?.name || 'Per decidir')}${t?.from ? ` <small class="from">(${esc(t.from)})</small>` : ''}</span></span>`;
+  const tn = t => t && t.futur   // 6/12: possibles equips, un per línia
+    ? `<span class="tn fut">${t.futur.map(n => `<span class="c">${crest({ name: n })}<span>${esc(n)}</span></span>`).join('')}<small class="from">${esc(t.from)}</small></span>`
+    : `<span class="tn">${crest(t)}<span>${esc(t?.name || 'Per decidir')}${t?.from ? ` <small class="from">(${esc(t.from)})</small>` : ''}</span></span>`;
   const hm = d => d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
   const dayKey = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
   const dayName = k => { const d = new Date(k + 'T12:00:00'); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
   const pav = p => (p === 3 || p === 4) ? PAV.r : PAV.q;          // 1, 2 i la central (12): Debama
   const pistaTxt = p => p === 12 ? 'pista central' : p ? 'pista ' + p : '';
-  const ours = m => isUs(m.home?.name) || isUs(m.away?.name);
+  const ours = m => (!m.home?.futur && isUs(m.home?.name)) || (!m.away?.futur && isUs(m.away?.name));   // els futuribles no compten
   const yt = m => gender === 'm' && ours(m) && DIRECTES[startKey(m.start)];   // els directes són del masculí
 
   function status(m) {
