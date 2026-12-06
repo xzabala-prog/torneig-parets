@@ -164,7 +164,7 @@
 </header>
 <main class="wrap">
   <div class="bar">
-    <div class="tabs" role="tablist"><button role="tab" data-v="partits" aria-selected="true">Masculí</button><button role="tab" data-v="femeni" aria-selected="false">Femení</button><button role="tab" data-v="horaris" aria-selected="false">Dinars i fotos</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-v="partits" aria-selected="true">Masculí</button><button role="tab" data-v="femeni" aria-selected="false">Femení</button></div>
     <div class="upd" id="upd"><span class="dot"></span>Carregant…</div>
   </div>
   <div id="err" class="err" hidden></div>
@@ -341,8 +341,9 @@
     if (g !== gender) { gender = g; $('kgen').textContent = g === 'f' ? 'femení' : 'masculí'; if (started) { render(); refresh(); } }
   };
   for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => setView(b.dataset.v);
-  let v0 = ({ '#horaris': 'horaris', '#femeni': 'femeni' })[location.hash] || 'partits';
-  try { const lv = localStorage.getItem('vista'); if (!location.hash && (lv === 'horaris' || lv === 'femeni')) v0 = lv; } catch (e) {}
+  // 6/12: sense la pestanya «Dinars i fotos» (l'usuari): #horaris porta als partits
+  let v0 = ({ '#femeni': 'femeni' })[location.hash] || 'partits';
+  try { const lv = localStorage.getItem('vista'); if (!location.hash && lv === 'femeni') v0 = lv; } catch (e) {}
   setView(v0);
 
   const local = (d, h) => new Date(`2026-12-${d}T${h}:00+01:00`);
@@ -515,7 +516,7 @@
   const pav = p => (p === 3 || p === 4) ? PAV.r : PAV.q;          // 1, 2 i la central (12): Debama
   const pistaTxt = p => p === 12 ? 'pista central' : p ? 'pista ' + p : '';
   const ours = m => (!m.home?.futur && isUs(m.home?.name)) || (!m.away?.futur && isUs(m.away?.name));   // els futuribles no compten
-  const yt = m => gender === 'm' && ours(m) && DIRECTES[startKey(m.start)];   // els directes són del masculí
+  const yt = m => null;          // 6/12: sense enllaços als directes (l'usuari)
 
   function status(m) {
     if (m.finished) return '<span class="tag fin">Final</span>';
@@ -671,7 +672,7 @@
     clearTimeout(timer);
     try {
       const [L, dj] = await Promise.all([leverade(TOURN[gender]),
-        fetch('directes.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+        null,
         loadParc()]);
       if (dj) DIRECTES = { ...DIRECTES, ...dj };
       lev[gender] = L;
