@@ -152,14 +152,14 @@
 <body>
 <header>
   <div class="wrap">
-    <div class="kicker">XXI Torneig · U13 masculí · 5-8 desembre 2026</div>
+    <div class="kicker">XXI Torneig · U13 <span id="kgen">masculí</span> · 5-8 desembre 2026</div>
     <h1>Torneig Vila de Parets</h1>
     <div class="sub">Parets del Vallès · <a id="maps-top" target="_blank" rel="noopener">Pavelló Debama i Pavelló MC Donalds ↗</a></div>
   </div>
 </header>
 <main class="wrap">
   <div class="bar">
-    <div class="tabs" role="tablist"><button role="tab" data-v="partits" aria-selected="true">Partits</button><button role="tab" data-v="horaris" aria-selected="false">Dinars i fotos</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-v="partits" aria-selected="true">Masculí</button><button role="tab" data-v="femeni" aria-selected="false">Femení</button><button role="tab" data-v="horaris" aria-selected="false">Dinars i fotos</button></div>
     <div class="upd" id="upd"><span class="dot"></span>Carregant…</div>
   </div>
   <div id="err" class="err" hidden></div>
@@ -312,7 +312,7 @@
   };
   // Escuts que no són a Leverade (els passa l'usuari)
   const OWN_LOGOS = { urosderivas: 'escuts/uros-de-rivas.png' };
-  let gender = 'm', lev = { m: null, f: null }, logos = {}, timer = null, list = [];
+  let gender = 'm', lev = { m: null, f: null }, logos = {}, timer = null, list = [], started = false;
 
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   try { if (localStorage.getItem('only') === '1') $('only').checked = true; } catch (e) {}
@@ -328,13 +328,16 @@
   // Pestanyes: partits / dinars i fotos (recordada i amb #horaris a l'adreça)
   const setView = v => {
     for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.v === v));
-    $('v-partits').hidden = v !== 'partits'; $('v-horaris').hidden = v !== 'horaris';
+    $('v-partits').hidden = v === 'horaris'; $('v-horaris').hidden = v !== 'horaris';
     try { localStorage.setItem('vista', v); } catch (e) {}
-    history.replaceState(null, '', v === 'horaris' ? '#horaris' : location.pathname + location.search);
+    history.replaceState(null, '', v === 'partits' ? location.pathname + location.search : '#' + v);
+    // 6/12: pestanya Femení = la mateixa vista de partits amb el torneig femení de Leverade
+    const g = v === 'femeni' ? 'f' : v === 'partits' ? 'm' : gender;
+    if (g !== gender) { gender = g; $('kgen').textContent = g === 'f' ? 'femení' : 'masculí'; if (started) { render(); refresh(); } }
   };
   for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => setView(b.dataset.v);
-  let v0 = location.hash === '#horaris' ? 'horaris' : 'partits';
-  try { if (!location.hash && localStorage.getItem('vista') === 'horaris') v0 = 'horaris'; } catch (e) {}
+  let v0 = ({ '#horaris': 'horaris', '#femeni': 'femeni' })[location.hash] || 'partits';
+  try { const lv = localStorage.getItem('vista'); if (!location.hash && (lv === 'horaris' || lv === 'femeni')) v0 = lv; } catch (e) {}
   setView(v0);
 
   const local = (d, h) => new Date(`2026-12-${d}T${h}:00+01:00`);
@@ -376,6 +379,16 @@
                    finished: !!a.finished, phase: gr.name.replace(/^Grupo/i, 'Grup'), group: /^grup/i.test(gr.name), gid: gr.id });
       }
     }
+    // Fases finals: «Fase Final U13F - …» = semifinals, final i 3r-4t (per hora); «5ª-8ª Posició» = Llocs 5-8
+    const fases = {};
+    for (const m of out) if (!m.group) (fases[m.phase] ||= []).push(m);
+    for (const [ph, ms] of Object.entries(fases)) {
+      ms.sort((a, b) => a.start - b.start);
+      const pos = ph.match(/(\d+)\D+(\d+)\D*Posici/i);
+      if (/fase final/i.test(ph) && ms.length === 4) {
+        ['Semifinal 1', 'Semifinal 2', 'Lloc 3-4', 'FINAL'].forEach((n, i) => { ms[i].phase = n; });
+      } else if (pos) for (const m of ms) m.phase = `Llocs ${pos[1]}-${pos[2]}`;
+    }
     return out;
   }
 
@@ -383,6 +396,18 @@
   // si no, el calendari del PDF
   function matches(g) {
     const L = (lev[g] || []).filter(m => m.start);
+    if (g === 'f') {
+      GROUPS.f = {};
+      for (const m of L) if (m.group && m.home && m.away) {
+        const k = (m.phase.match(/Grup\s+(\w)/i) || [])[1];
+        if (!k) continue;
+        const arr = GROUPS.f[k] ||= [];
+        for (const t of [m.home, m.away]) if (!arr.some(x => key(x) === key(t.name))) arr.push(t.name);
+      }
+      GROUPS.f = Object.fromEntries(Object.entries(GROUPS.f).sort());
+      return L.map(m => ({ ...m, home: m.home || { name: 'Per decidir' }, away: m.away || { name: 'Per decidir' },
+                           slot: !(m.home && m.away) })).sort((a, b) => a.start - b.start);
+    }
     if (DEMO) return L.map(m => ({ ...m, home: m.home || { name: 'Per decidir' }, away: m.away || { name: 'Per decidir' },
                                    slot: !(m.home && m.away) })).sort((a, b) => a.start - b.start);
     // El calendari del PDF és la base; cada partit de Leverade a la mateixa hora i pista hi posa equips i resultat
@@ -456,7 +481,7 @@
   const pav = p => (p === 3 || p === 4) ? PAV.r : PAV.q;          // 1, 2 i la central (12): Debama
   const pistaTxt = p => p === 12 ? 'pista central' : p ? 'pista ' + p : '';
   const ours = m => isUs(m.home?.name) || isUs(m.away?.name);
-  const yt = m => ours(m) && DIRECTES[startKey(m.start)];
+  const yt = m => gender === 'm' && ours(m) && DIRECTES[startKey(m.start)];   // els directes són del masculí
 
   function status(m) {
     if (m.finished) return '<span class="tag fin">Final</span>';
@@ -518,7 +543,7 @@
       : '<div class="empty">Sense partits.</div>';
 
     const st = standings(gender, ms);
-    dinar(ms, st);
+    if (gender === 'm') dinar(ms, st);
     $('cl-note').textContent = anyResult ? '2 punts per victòria i 1 per derrota. Només compten els partits acabats.'
                                          : 'Encara no s’ha jugat cap partit: els grups com els ha fet l’organització.';
     // 27/11: graella en lloc de taula (al Safari del mòbil la columna del nom quedava sense espai)
@@ -636,6 +661,7 @@
     try { localStorage.setItem('theme', cur); } catch (e) {}
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  started = true;
   render();
   refresh().then(loadLogos);
 })();
