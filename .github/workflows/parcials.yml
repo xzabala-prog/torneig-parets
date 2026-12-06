@@ -1,0 +1,26 @@
+name: Parcials de les actes
+on:
+  schedule:
+    - cron: '*/10 7-22 5-8 12 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: parcials
+jobs:
+  parcials:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pypdf
+      - run: python parcials.py
+      - run: |
+          if ! git diff --quiet -- parcials.json || [ -n "$(git status --porcelain parcials.json)" ]; then
+            git config user.name "parcials"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add parcials.json
+            git commit -m "Parcials de les actes"
+            git push
+          fi
