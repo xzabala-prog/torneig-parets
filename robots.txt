@@ -1,0 +1,3 @@
+# 17/12: cap robot ni cercador (tampoc els que entrenen IA)
+User-agent: *
+Disallow: /

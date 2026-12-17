@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>Torneig Vila de Parets</title>
 <meta name="description" content="Partits, resultats i classificacions del XXI Torneig Vila de Parets U13 (5-8 de desembre de 2026).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -696,9 +697,24 @@
     try { localStorage.setItem('theme', cur); } catch (e) {}
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-  started = true;
-  render();
-  refresh().then(loadLogos);
+  // 17/12: antibots. Abans de mostrar res, el navegador resol un repte invisible (SHA-256 amb 15 bits a
+  // zero, ~0,2 s); un robot que no executa JavaScript, o que fa la captura de seguida, no hi veu cap partit.
+  // Sense servidor no es pot comprovar: és un fre, no una barrera (les dades són públiques a Leverade).
+  async function antibots() {
+    try { if (Number(localStorage.getItem('ab_ok')) > Date.now()) return; } catch (e) {}
+    const enc = new TextEncoder(), c = Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + ':';
+    for (let n = 0; ; n++) {
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(c + n)));
+      if (h[0] === 0 && (h[1] >> 1) === 0) break;
+      if (n % 500 === 499) await new Promise(r => setTimeout(r, 0));
+    }
+    try { localStorage.setItem('ab_ok', String(Date.now() + 7 * 86400000)); } catch (e) {}
+  }
+  antibots().catch(() => {}).then(() => {
+    started = true;
+    render();
+    refresh().then(loadLogos);
+  });
 })();
 </script>
 </body>
